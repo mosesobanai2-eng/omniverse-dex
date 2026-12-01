@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniVerse Character Dex</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+    <!-- Top Navigation & Header -->
+    <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-indigo-200 to-purple-300 bg-clip-text text-transparent">
+                        OmniVerse Character Dex
+                    </h1>
+                    <p class="text-xs text-slate-400">Anime, Movies, Cartoons &amp; Games Encyclopedia</p>
+                </div>
+            </div>
+
+            <!-- Favorites Drawer Trigger -->
+            <button id="toggleFavoritesBtn" class="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700/90 border border-slate-700 text-sm font-medium transition active:scale-95">
+                <svg class="w-4 h-4 text-amber-400" fill="currentColor" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                </svg>
+                <span>Favorites</span>
+                <span id="favCountBadge" class="px-2 py-0.5 text-xs font-bold rounded-full bg-indigo-600 text-white">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+        <!-- Search & Filter Hero Card -->
+        <section class="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xl">
+            <form id="searchForm" class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    <input
+                        id="searchInput"
+                        type="text"
+                        placeholder="Search any character (e.g. Sukuna, Furina, Iron Man, Spider-Man, Goku, Elsa)..."
+                        class="w-full pl-11 pr-4 py-3.5 rounded-xl bg-slate-950 border border-slate-700/90 text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition text-sm sm:text-base"
+                        autocomplete="off"
+                    >
+                </div>
+                <button
+                    type="submit"
+                    class="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition active:scale-95 flex items-center justify-center gap-2"
+                >
+                    <span>Search Dex</span>
+                </button>
+            </form>
+
+            <!-- Category Filter Chips -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2" id="filterChips">
+                    <button type="button" data-filter="all" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white border border-indigo-500 transition">
+                        All Universes
+                    </button>
+                    <button type="button" data-filter="anime" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800/90 text-slate-300 hover:bg-slate-800 border border-slate-700 transition">
+                        Anime &amp; Games
+                    </button>
+                    <button type="button" data-filter="movies" class="filter-chip px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800/90 text-slate-300 hover:bg-slate-800 border border-slate-700 transition">
+                        Movies &amp; Cartoons
+                    </button>
+                </div>
+                <span id="statusIndicator" class="text-xs text-slate-400">Ready • Live API + Curated Encyclopedia</span>
+            </div>
+
+            <!-- Quick-Pick Character Pills -->
+            <div class="mt-4 pt-4 border-t border-slate-800/80">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">Quick-Pick Characters:</p>
+                <div id="quickPickContainer" class="flex flex-wrap gap-2">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Favorites Shelf (Collapsible) -->
+        <section id="favoritesShelf" class="hidden bg-slate-900/90 border border-amber-500/30 rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base sm:text-lg font-bold text-amber-300 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                    </svg>
+                    Saved Favorites Shelf
+                </h2>
+                <button id="clearFavoritesBtn" class="text-xs text-rose-400 hover:text-rose-300 font-medium px-2.5 py-1 rounded-lg hover:bg-rose-950/50 transition">
+                    Clear All
+                </button>
+            </div>
+            <div id="favoritesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
+                <!-- Populated via JS -->
+            </div>
+        </section>
+
+        <!-- Main Workspace: Results List + Detailed Profile Card -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- Left Column: Matching Characters List (5 cols on desktop) -->
+            <section class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Matching Entries</h2>
+                    <span id="resultsCount" class="text-xs text-slate-400">0 found</span>
+                </div>
+                <div id="resultsList" class="space-y-2.5 max-h-[640px] overflow-y-auto pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </section>
+
+            <!-- Right Column: Detailed Character Profile Card (7 cols on desktop) -->
+            <section id="profileCard" class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-2xl overflow-hidden shadow-2xl">
+                <!-- Populated via JS -->
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification Box (Replaces alert) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-indigo-500/50 text-slate-100 px-4 py-3 rounded-xl shadow-2xl text-sm font-medium flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span>
+            <span id="toastMessage">Saved to Favorites!</span>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CURATED FALLBACK & ICONIC CHARACTER DATABASE
+        // =========================================================================
+        const CURATED_CHARACTERS = [
+            {
+                id: "curated-sukuna",
+                name: "Ryomen Sukuna",
+                alias: "両面宿儺 • King of Curses",
+                category: "anime",
+                franchise: "Jujutsu Kaisen",
+                role: "Main Antagonist / Curse King",
+                age: "1,000+ Years (Heian Era)",
+                abilities: "Malevolent Shrine, Cleave & Dismantle, Divine Flame, Reverse Cursed Technique",
+                image: "https://cdn.myanimelist.net/images/characters/6/431152.jpg",
+                bio: "Known as the undisputed King of Curses from the Golden Age of Jujutsu, Sukuna is a ruthless, immensely powerful sorcerer reincarnated into Yuji Itadori's body. He respects only overwhelming strength and possesses catastrophic slashing and fire-based cursed techniques."
+            },
+            {
+                id: "curated-furina",
+                name: "Furina de Fontaine",
+                alias: "フリーナ • Focalors' Human Counterpart",
+                category: "anime",
+                franchise: "Genshin Impact",
+                role: "Deuteragonist / Former Hydro Archon",
+                age: "500+ Years",
+                abilities: "Ousia & Pneuma Alignment, Salon Solitaire, Singer of Many Waters, Stage Mastery",
+                image: "https://placehold.co/400x520/1e1b4b/93c5fd?text=Furina+de+Fontaine",
+                bio: "The flamboyant and theatrical celebrity of Fontaine who played the role of the Hydro Archon for five centuries to save her nation from a prophesied flood. Behind her dramatic bravado lies extraordinary willpower and self-sacrifice."
+            },
+            {
+                id: "curated-yaemiko",
+                name: "Yae Miko",
+                alias: "八重神子 • Guuji of the Grand Narukami Shrine",
+                category: "anime",
+                franchise: "Genshin Impact",
+                role: "Supporting Heroine / Kitsune Shrine Maiden",
+                age: "500+ Years",
+                abilities: "Electro Vision, Sesshou Sakura Totems, Great Secret Art: Tenko Kenshin, Kitsune Illusions",
+                image: "https://placehold.co/400x520/3b0764/f9a8d4?text=Yae+Miko",
+                bio: "A clever, mischievous Kitsune who serves as Head Shrine Maiden of the Grand Narukami Shrine and editor-in-chief of Yae Publishing House. She is Ei's oldest confidante and wields devastating Electro fox-spirit lightning."
+            },
+            {
+                id: "curated-gojo",
+                name: "Satoru Gojo",
+                alias: "五条 悟 • The Strongest Sorcerer",
+                category: "anime",
+                franchise: "Jujutsu Kaisen",
+                role: "Deuteragonist / Mentor",
+                age: "28 Years Old",
+                abilities: "Limitless, Six Eyes, Hollow Purple, Domain Expansion: Unlimited Void",
+                image: "https://cdn.myanimelist.net/images/characters/15/422168.jpg",
+                bio: "A teacher at Tokyo Jujutsu High and the first sorcerer in four hundred years born with both the Six Eyes and the Limitless technique. Playful with students yet terrifying to curses, he reshaped the balance of the jujutsu world."
+            },
+            {
+                id: "curated-naruto",
+                name: "Naruto Uzumaki",
+                alias: "うずまきナルト • Seventh Hokage",
+                category: "anime",
+                franchise: "Naruto / Naruto Shippuden",
+                role: "Protagonist / Hero",
+                age: "12–17 (Shippuden) / 32 (Hokage)",
+                abilities: "Shadow Clone Jutsu, Rasengan, Sage Mode, Kurama Nine-Tails Chakra Mode",
+                image: "https://cdn.myanimelist.net/images/characters/2/284121.jpg",
+                bio: "An energetic shinobi of Konohagakure who grew up shunned as the host of the Nine-Tailed Fox. Through unbreakable determination and loyalty to his friends, he achieved his dream of becoming Hokage and uniting the shinobi world."
+            },
+            {
+                id: "curated-goku",
+                name: "Son Goku",
+                alias: "孫 悟空 • Kakarot",
+                category: "anime",
+                franchise: "Dragon Ball Z / Dragon Ball Super",
+                role: "Protagonist / Earth's Defender",
+                age: "30s–40s (Saiyan)",
+                abilities: "Kamehameha, Super Saiyan Transformations, Instant Transmission, Ultra Instinct",
+                image: "https://cdn.myanimelist.net/images/characters/13/45076.jpg",
+                bio: "A pure-hearted Saiyan raised on Earth who constantly pushes past his limits to protect his family and universe from cosmic threats while seeking stronger opponents."
+            },
+            {
+                id: "curated-luffy",
+                name: "Monkey D. Luffy",
+                alias: "モンキー・D・ルフィ • Straw Hat Luffy",
+                category: "anime",
+                franchise: "One Piece",
+                role: "Protagonist / Pirate Captain",
+                age: "17 (Pre-Timeskip) / 19 (Current)",
+                abilities: "Gomu Gomu no Mi (Hito Hito no Mi, Model: Nika), Gear Fifth, All Three Haki Types",
+                image: "https://cdn.myanimelist.net/images/characters/9/310307.jpg",
+                bio: "The rubber-bodied captain of the Straw Hat Pirates who sails the Grand Line in search of the legendary One Piece treasure to become King of the Pirates."
+            },
+            {
+                id: "curated-tanjiro",
+                name: "Tanjiro Kamado",
+                alias: "竈門 炭治郎",
+                category: "anime",
+                franchise: "Demon Slayer: Kimetsu no Yaiba",
+                role: "Protagonist / Demon Slayer",
+                age: "13–15 Years Old",
+                abilities: "Water Breathing, Hinokami Kagura (Sun Breathing), Enhanced Sense of Smell",
+                image: "https://cdn.myanimelist.net/images/characters/6/386735.jpg",
+                bio: "A kind-hearted boy who joins the Demon Slayer Corps after his family is slaughtered and his younger sister Nezuko is turned into a demon, determined to find a cure for her."
+            },
+            {
+                id: "curated-ironman",
+                name: "Iron Man (Tony Stark)",
+                alias: "Anthony Edward Stark",
+                category: "movies",
+                franchise: "Marvel Cinematic Universe (Iron Man / Avengers)",
+                role: "Protagonist / Founding Avenger",
+                age: "38–53 Years Old (MCU Timeline)",
+                abilities: "Genius-Level Intellect, Powered Armor Suits, Repulsor Beams, Arc Reactor Tech",
+                image: "https://placehold.co/400x520/7f1d1d/fde047?text=Iron+Man+(Tony+Stark)",
+                bio: "Billionaire engineer and philanthropist Tony Stark built a high-tech armored suit to escape captivity and evolved into Earth's armored defender, ultimately sacrificing himself to defeat Thanos."
+            },
+            {
+                id: "curated-spiderman",
+                name: "Spider-Man (Peter Parker)",
+                alias: "Friendly Neighborhood Spider-Man",
+                category: "movies",
+                franchise: "Spider-Man / Marvel Cinematic Universe",
+                role: "Protagonist / Superhero",
+                age: "15–18 (MCU) / 20s (Classic)",
+                abilities: "Wall-Crawling, Spider-Sense, Superhuman Agility & Strength, Web-Shooters",
+                image: "https://placehold.co/400x520/1e3a8a/f87171?text=Spider-Man",
+                bio: "Bitten by a radioactive spider, Peter Parker balances everyday life with protecting New York City, guided by the lesson that with great power comes great responsibility."
+            },
+            {
+                id: "curated-batman",
+                name: "Batman (Bruce Wayne)",
+                alias: "The Dark Knight • World's Greatest Detective",
+                category: "movies",
+                franchise: "DC Comics / The Dark Knight / The Batman",
+                role: "Protagonist / Vigilante Hero",
+                age: "30s–40s",
+                abilities: "Peak Human Conditioning, Master Martial Artist, Detective Genius, Batsuit & Gadgets",
+                image: "https://placehold.co/400x520/0f172a/cbd5e1?text=Batman+(Bruce+Wayne)",
+                bio: "After witnessing his parents' murder as a child, Gotham billionaire Bruce Wayne trained his mind and body to perfection to wage a nocturnal war on crime."
+            },
+            {
+                id: "curated-elsa",
+                name: "Queen Elsa",
+                alias: "The Snow Queen of Arendelle",
+                category: "movies",
+                franchise: "Disney's Frozen & Frozen II",
+                role: "Co-Protagonist / Fifth Spirit",
+                age: "21 (Frozen) / 24 (Frozen II)",
+                abilities: "Cryokinesis (Ice & Snow Creation), Ice Palace Architecture, Elemental Spirit Connection",
+                image: "https://placehold.co/400x520/0c4a6e/bae6fd?text=Queen+Elsa",
+                bio: "Born with magical ice and snow powers, Elsa learns to embrace her gifts through love for her sister Anna and discovers her destiny as the bridge between humanity and magic."
+            },
+            {
+                id: "curated-sonic",
+                name: "Sonic the Hedgehog",
+                alias: "The Blue Blur",
+                category: "movies",
+                franchise: "Sonic the Hedgehog (Movies & Games)",
+                role: "Protagonist / Speedster Hero",
+                age: "13–15 Years Old",
+                abilities: "Supersonic Speed, Spin Dash, Chaos Emerald Super Sonic Form, Bio-Electricity",
+                image: "https://placehold.co/400x520/1d4ed8/93c5fd?text=Sonic+the+Hedgehog",
+                bio: "An energetic blue hedgehog from another world capable of running past the speed of sound, teaming up with Tails and Knuckles to stop Dr. Robotnik."
+            },
+            {
+                id: "curated-vader",
+                name: "Darth Vader",
+                alias: "Anakin Skywalker • Dark Lord of the Sith",
+                category: "movies",
+                franchise: "Star Wars Saga",
+                role: "Central Antagonist / Redeemed Hero",
+                age: "22 (Fall) / 41–45 (Original Trilogy)",
+                abilities: "Master Lightsaber Duelist, Telekinesis, Force Choke, Cybernetic Armor",
+                image: "https://placehold.co/400x520/18181b/ef4444?text=Darth+Vader",
+                bio: "Once the heroic Jedi Knight Anakin Skywalker, he fell to the dark side to save those he loved, serving the Galactic Empire until his son Luke sparked his final redemption."
+            }
+        ];
+
+        const QUICK_PICKS = [
+            "Sukuna", "Furina", "Yae Miko", "Gojo", "Naruto",
+            "Goku", "Luffy", "Tanjiro", "Iron Man", "Spider-Man",
+            "Batman", "Elsa", "Sonic", "Darth Vader"
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE & DOM REFERENCES
+        // =========================================================================
+        let activeFilter = "all";
+        let currentResults = [...CURATED_CHARACTERS];
+        let selectedCharacter = CURATED_CHARACTERS[0];
+        let favorites = JSON.parse(localStorage.getItem("omniverse_dex_favorites") || "[]");
+
+        const searchForm = document.getElementById("searchForm");
+        const searchInput = document.getElementById("searchInput");
+        const filterChips = document.getElementById("filterChips");
+        const quickPickContainer = document.getElementById("quickPickContainer");
+        const resultsList = document.getElementById("resultsList");
+        const resultsCount = document.getElementById("resultsCount");
+        const profileCard = document.getElementById("profileCard");
+        const statusIndicator = document.getElementById("statusIndicator");
+        const toggleFavoritesBtn = document.getElementById("toggleFavoritesBtn");
+        const favoritesShelf = document.getElementById("favoritesShelf");
+        const favoritesGrid = document.getElementById("favoritesGrid");
+        const favCountBadge = document.getElementById("favCountBadge");
+        const clearFavoritesBtn = document.getElementById("clearFavoritesBtn");
+
+        // =========================================================================
+        // 3. HELPER FUNCTIONS (Toast, Smart Metadata Extraction, Fallbacks)
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById("toastBox");
+            const text = document.getElementById("toastMessage");
+            text.textContent = msg;
+            box.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add("translate-y-20", "opacity-0");
+            }, 2400);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return "";
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function extractAgeFromBio(text) {
+            if (!text) return "Unknown / Varies by Arc";
+            const ageMatch = text.match(/\b(?:age|aged)\s*:?\s*(\d{1,4}(?:\s*[-–to]+\s*\d{1,4})?(?:\s*years?\s*old)?)/i);
+            if (ageMatch) return ageMatch[1];
+            const yrOldMatch = text.match(/\b(\d{1,4})\s*-\s*years?\s*-\s*old\b/i) || text.match(/\b(\d{1,4})\s+years?\s+old\b/i);
+            if (yrOldMatch) return `${yrOldMatch[1]} Years Old`;
+            return "Unknown / Varies by Story";
+        }
+
+        function inferRoleFromText(text) {
+            if (!text) return "Featured Character";
+            const lower = text.toLowerCase();
+            if (lower.includes("antagonist") || lower.includes("villain") || lower.includes("supervillain") || lower.includes("arch-nemesis")) {
+                return "Antagonist / Villain";
+            }
+            if (lower.includes("protagonist") || lower.includes("main character") || lower.includes("titular")) {
+                return "Main Protagonist";
+            }
+            if (lower.includes("superhero") || lower.includes("hero")) {
+                return "Hero / Defender";
+            }
+            if (lower.includes("mentor") || lower.includes("teacher")) {
+                return "Mentor / Ally";
+            }
+            return "Featured Character";
+        }
+
+        function isFavorited(id) {
+            return favorites.some(item => item.id === id);
+        }
+
+        function saveFavoritesToStorage() {
+            localStorage.setItem("omniverse_dex_favorites", JSON.stringify(favorites));
+            updateFavoritesUI();
+        }
+
+        function toggleFavorite(character) {
+            const idx = favorites.findIndex(item => item.id === character.id);
+            if (idx >= 0) {
+                favorites.splice(idx, 1);
+                showToast(`Removed ${character.name} from Favorites`);
+            } else {
+                favorites.unshift(character);
+                showToast(`Saved ${character.name} to Favorites!`);
+            }
+            saveFavoritesToStorage();
+            renderProfile(selectedCharacter);
+        }
+
+        // =========================================================================
+        // 4. LIVE PUBLIC API FETCHERS (Jikan v4 + MediaWiki/Wikipedia)
+        // =========================================================================
+        async function fetchJikanAnime(query) {
+            try {
+                const url = `https://api.jikan.moe/v4/characters?q=${encodeURIComponent(query)}&limit=8`;
+                const res = await fetch(url);
+                if (!res.ok) return [];
+                const json = await res.json();
+                if (!json.data || !Array.isArray(json.data)) return [];
+
+                return json.data.map(item => {
+                    const about = (item.about || "").replace(/\r?\n+/g, " ").trim();
+                    const nicknames = (item.nicknames && item.nicknames.length) ? item.nicknames.slice(0, 2).join(", ") : "";
+                    const alias = [item.name_kanji, nicknames].filter(Boolean).join(" • ") || "Anime / Manga Character";
+                    const img = item.images?.jpg?.image_url || `https://placehold.co/400x520/1e1b4b/c7d2fe?text=${encodeURIComponent(item.name)}`;
+
+                    return {
+                        id: `jikan-${item.mal_id}`,
+                        name: item.name,
+                        alias: alias,
+                        category: "anime",
+                        franchise: "Anime / Manga Universe",
+                        role: inferRoleFromText(about),
+                        age: extractAgeFromBio(about),
+                        abilities: nicknames ? `Known Aliases: ${nicknames}` : "Anime / Manga Combatant",
+                        image: img,
+                        bio: about || `${item.name} is an anime/manga character cataloged in the MyAnimeList / Jikan database.`
+                    };
+                });
+            } catch (err) {
+                console.warn("Jikan API fallback active:", err);
+                return [];
+            }
+        }
+
+        async function fetchWikipediaCharacters(query) {
+            try {
+                const searchQuery = `${query} character`;
+                const url = `https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(searchQuery)}&gsrlimit=6&prop=pageimages|extracts|pageprops&exintro=1&explaintext=1&pithumbsize=500&format=json&origin=*`;
+                const res = await fetch(url);
+                if (!res.ok) return [];
+                const json = await res.json();
+                const pages = json.query?.pages ? Object.values(json.query.pages) : [];
+
+                return pages
+                    .filter(p => p.extract && p.extract.length > 40)
+                    .map(p => {
+                        const desc = p.pageprops?.["wikibase-shortdesc"] || "Movie / TV / Cartoon Character";
+                        const cleanTitle = p.title.replace(/\s*\(.*?\)\s*/g, "").trim();
+                        const franchiseMatch = p.title.match(/\((.*?)\)/);
+                        const franchise = franchiseMatch ? franchiseMatch[1] : desc;
+                        const img = p.thumbnail?.source || `https://placehold.co/400x520/0f172a/93c5fd?text=${encodeURIComponent(cleanTitle)}`;
+
+                        return {
+                            id: `wiki-${p.pageid}`,
+                            name: cleanTitle,
+                            alias: desc,
+                            category: "movies",
+                            franchise: franchise,
+                            role: inferRoleFromText(p.extract + " " + desc),
+                            age: extractAgeFromBio(p.extract),
+                            abilities: desc,
+                            image: img,
+                            bio: p.extract
+                        };
+                    });
+            } catch (err) {
+                console.warn("Wikipedia API fallback active:", err);
+                return [];
+            }
+        }
+
+        // =========================================================================
+        // 5. UNIFIED SEARCH PIPELINE
+        // =========================================================================
+        async function performSearch(rawQuery) {
+            const query = (rawQuery || "").trim();
+            if (!query) {
+                currentResults = filterByCategory(CURATED_CHARACTERS);
+                renderResultsList();
+                if (currentResults.length > 0) {
+                    selectedCharacter = currentResults[0];
+                    renderProfile(selectedCharacter);
+                }
+                statusIndicator.textContent = "Showing Curated Iconic Characters";
+                return;
+            }
+
+            statusIndicator.textContent = `Searching OmniVerse for "${query}"...`;
+            resultsList.innerHTML = `
+                <div class="py-10 text-center text-slate-400 text-sm animate-pulse">
+                    Scanning Anime, Movie &amp; Cartoon archives...
+                </div>
+            `;
+
+            const lowerQ = query.toLowerCase();
+            const localMatches = CURATED_CHARACTERS.filter(c =>
+                c.name.toLowerCase().includes(lowerQ) ||
+                c.alias.toLowerCase().includes(lowerQ) ||
+                c.franchise.toLowerCase().includes(lowerQ)
+            );
+
+            const promises = [];
+            if (activeFilter === "all" || activeFilter === "anime") {
+                promises.push(fetchJikanAnime(query));
+            } else {
+                promises.push(Promise.resolve([]));
+            }
+
+            if (activeFilter === "all" || activeFilter === "movies") {
+                promises.push(fetchWikipediaCharacters(query));
+            } else {
+                promises.push(Promise.resolve([]));
+            }
+
+            const [jikanResults, wikiResults] = await Promise.all(promises);
+
+            // Merge & deduplicate by lowercase name
+            const seenNames = new Set();
+            const merged = [];
+
+            const addUnique = (list) => {
+                for (const item of list) {
+                    if (activeFilter !== "all" && item.category !== activeFilter) continue;
+                    const key = item.name.toLowerCase().trim();
+                    if (!seenNames.has(key)) {
+                        seenNames.add(key);
+                        merged.push(item);
+                    }
+                }
+            };
+
+            addUnique(localMatches);
+            addUnique(jikanResults);
+            addUnique(wikiResults);
+
+            currentResults = merged;
+            renderResultsList();
+
+            if (currentResults.length > 0) {
+                selectedCharacter = currentResults[0];
+                renderProfile(selectedCharacter);
+                statusIndicator.textContent = `Found ${currentResults.length} matching character(s)`;
+            } else {
+                statusIndicator.textContent = `No matches for "${query}"`;
+                renderEmptyProfile(query);
+            }
+        }
+
+        function filterByCategory(list) {
+            if (activeFilter === "all") return list;
+            return list.filter(c => c.category === activeFilter);
+        }
+
+        // =========================================================================
+        // 6. UI RENDERERS
+        // =========================================================================
+        function renderQuickPicks() {
+            quickPickContainer.innerHTML = QUICK_PICKS.map(name => `
+                <button
+                    type="button"
+                    data-quick="${escapeHTML(name)}"
+                    class="quick-pick-btn px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-indigo-600/30 border border-slate-700/80 hover:border-indigo-500/60 text-xs font-medium text-slate-200 transition active:scale-95"
+                >
+                    ${escapeHTML(name)}
+                </button>
+            `).join("");
+        }
+
+        function renderResultsList() {
+            resultsCount.textContent = `${currentResults.length} found`;
+
+            if (currentResults.length === 0) {
+                resultsList.innerHTML = `
+                    <div class="p-6 text-center rounded-xl bg-slate-950/60 border border-slate-800 text-slate-400 text-sm">
+                        No characters matched this filter. Try switching to "All Universes" or searching another name!
+                    </div>
+                `;
+                return;
+            }
+
+            resultsList.innerHTML = currentResults.map(char => {
+                const isSelected = selectedCharacter && selectedCharacter.id === char.id;
+                const badgeStyle = char.category === "anime"
+                    ? "bg-purple-500/15 text-purple-300 border-purple-500/30"
+                    : "bg-sky-500/15 text-sky-300 border-sky-500/30";
+                const badgeLabel = char.category === "anime" ? "Anime / Game" : "Movie / Cartoon";
+                const fallbackImg = `https://placehold.co/120x120/1e293b/94a3b8?text=${encodeURIComponent(char.name.slice(0, 2))}`;
+
+                return `
+                    <button
+                        type="button"
+                        data-char-id="${escapeHTML(char.id)}"
+                        class="result-item w-full text-left p-3 rounded-xl border transition flex items-center gap-3.5 ${
+                            isSelected
+                                ? "bg-indigo-600/15 border-indigo-500 shadow-md shadow-indigo-950/40"
+                                : "bg-slate-950/60 hover:bg-slate-800/70 border-slate-800/90"
+                        }"
+                    >
+                        <img
+                            src="${escapeHTML(char.image)}"
+                            alt="${escapeHTML(char.name)}"
+                            onerror="this.onerror=null;this.src='${fallbackImg}';"
+                            class="w-14 h-14 rounded-lg object-cover bg-slate-800 shrink-0 border border-slate-700/70"
+                        >
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <p class="font-bold text-sm sm:text-base text-white truncate">${escapeHTML(char.name)}</p>
+                                <span class="px-2 py-0.5 text-[10px] font-semibold rounded-md border shrink-0 ${badgeStyle}">
+                                    ${badgeLabel}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-400 truncate mt-0.5">${escapeHTML(char.franchise)}</p>
+                            <p class="text-[11px] text-indigo-300/90 truncate mt-1">${escapeHTML(char.role)}</p>
+                        </div>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderProfile(char) {
+            if (!char) return;
+            const fav = isFavorited(char.id);
+            const fallbackImg = `https://placehold.co/400x520/1e293b/cbd5e1?text=${encodeURIComponent(char.name)}`;
+            const badgeStyle = char.category === "anime"
+                ? "bg-purple-500/20 text-purple-300 border-purple-500/40"
+                : "bg-sky-500/20 text-sky-300 border-sky-500/40";
+            const badgeText = char.category === "anime" ? "ANIME / GAME UNIVERSE" : "MOVIE / CARTOON UNIVERSE";
+
+            profileCard.innerHTML = `
+                <div class="p-5 sm:p-7">
+                    <div class="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+                        <!-- Portrait Image -->
+                        <div class="w-44 sm:w-48 shrink-0">
+                            <div class="aspect-[3/4] rounded-2xl overflow-hidden bg-slate-950 border-2 border-slate-700/80 shadow-xl">
+                                <img
+                                    src="${escapeHTML(char.image)}"
+                                    alt="${escapeHTML(char.name)}"
+                                    onerror="this.onerror=null;this.src='${fallbackImg}';"
+                                    class="w-full h-full object-cover"
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Header Info & Metadata Grid -->
+                        <div class="flex-1 w-full text-center sm:text-left space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                                <div>
+                                    <span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-bold tracking-wider border mb-2 ${badgeStyle}">
+                                        ${badgeText}
+                                    </span>
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                                        ${escapeHTML(char.name)}
+                                    </h2>
+                                    <p class="text-sm text-slate-400 mt-0.5">${escapeHTML(char.alias)}</p>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    id="profileFavBtn"
+                                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition active:scale-95 shrink-0 ${
+                                        fav
+                                            ? "bg-amber-500/20 border-amber-400/50 text-amber-300 hover:bg-amber-500/30"
+                                            : "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
+                                    }"
+                                >
+                                    <svg class="w-4 h-4 ${fav ? "text-amber-400" : "text-slate-400"}" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                                    </svg>
+                                    <span>${fav ? "Favorited" : "Save Favorite"}</span>
+                                </button>
+                            </div>
+
+                            <!-- Core Details Cards -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Franchise / Movie</p>
+                                    <p class="text-sm font-bold text-indigo-300 mt-1">${escapeHTML(char.franchise)}</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Role Played</p>
+                                    <p class="text-sm font-bold text-emerald-300 mt-1">${escapeHTML(char.role)}</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Age in Story</p>
+                                    <p class="text-sm font-bold text-amber-300 mt-1">${escapeHTML(char.age)}</p>
+                                </div>
+                                <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Powers &amp; Key Traits</p>
+                                    <p class="text-xs font-medium text-slate-200 mt-1 line-clamp-2">${escapeHTML(char.abilities)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Full Biography Section -->
+                    <div class="mt-6 pt-5 border-t border-slate-800">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Character Biography &amp; Story</h3>
+                        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-h-64 overflow-y-auto pr-1">
+                            ${escapeHTML(char.bio)}
+                        </p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById("profileFavBtn").addEventListener("click", () => {
+                toggleFavorite(char);
+            });
+        }
+
+        function renderEmptyProfile(query) {
+            profileCard.innerHTML = `
+                <div class="p-10 text-center space-y-3">
+                    <div class="w-14 h-14 rounded-2xl bg-slate-800 mx-auto flex items-center justify-center text-slate-400">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-bold text-white">No Character Found for "${escapeHTML(query)}"</h3>
+                    <p class="text-sm text-slate-400 max-w-md mx-auto">
+                        Check the spelling or click one of the Quick-Pick character pills above to load an instant profile.
+                    </p>
+                </div>
+            `;
+        }
+
+        function updateFavoritesUI() {
+            favCountBadge.textContent = favorites.length;
+            if (favorites.length === 0) {
+                favoritesGrid.innerHTML = `
+                    <p class="col-span-full text-xs text-slate-400 py-2">
+                        No favorites saved yet. Click "Save Favorite" on any character profile to pin them here!
+                    </p>
+                `;
+                return;
+            }
+
+            favoritesGrid.innerHTML = favorites.map(fav => {
+                const fallbackImg = `https://placehold.co/100x100/1e293b/94a3b8?text=${encodeURIComponent(fav.name.slice(0, 2))}`;
+                return `
+                    <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/40 transition">
+                        <img
+                            src="${escapeHTML(fav.image)}"
+                            alt="${escapeHTML(fav.name)}"
+                            onerror="this.onerror=null;this.src='${fallbackImg}';"
+                            class="w-11 h-11 rounded-lg object-cover shrink-0"
+                        >
+                        <button type="button" data-fav-select="${escapeHTML(fav.id)}" class="min-w-0 flex-1 text-left">
+                            <p class="text-xs font-bold text-white truncate hover:text-amber-300">${escapeHTML(fav.name)}</p>
+                            <p class="text-[11px] text-slate-400 truncate">${escapeHTML(fav.franchise)}</p>
+                        </button>
+                        <button type="button" data-fav-remove="${escapeHTML(fav.id)}" class="p-1.5 text-slate-500 hover:text-rose-400 transition" title="Remove">
+                            &times;
+                        </button>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // =========================================================================
+        // 7. EVENT LISTENERS
+        // =========================================================================
+        searchForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            performSearch(searchInput.value);
+        });
+
+        filterChips.addEventListener("click", (e) => {
+            const btn = e.target.closest(".filter-chip");
+            if (!btn) return;
+            activeFilter = btn.dataset.filter;
+
+            document.querySelectorAll(".filter-chip").forEach(chip => {
+                const active = chip.dataset.filter === activeFilter;
+                chip.className = active
+                    ? "filter-chip px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white border border-indigo-500 transition"
+                    : "filter-chip px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-slate-800/90 text-slate-300 hover:bg-slate-800 border border-slate-700 transition";
+            });
+
+            performSearch(searchInput.value);
+        });
+
+        quickPickContainer.addEventListener("click", (e) => {
+            const btn = e.target.closest(".quick-pick-btn");
+            if (!btn) return;
+            const name = btn.dataset.quick;
+            searchInput.value = name;
+            performSearch(name);
+        });
+
+        resultsList.addEventListener("click", (e) => {
+            const card = e.target.closest(".result-item");
+            if (!card) return;
+            const found = currentResults.find(c => c.id === card.dataset.charId);
+            if (found) {
+                selectedCharacter = found;
+                renderResultsList();
+                renderProfile(selectedCharacter);
+            }
+        });
+
+        toggleFavoritesBtn.addEventListener("click", () => {
+            favoritesShelf.classList.toggle("hidden");
+        });
+
+        clearFavoritesBtn.addEventListener("click", () => {
+            favorites = [];
+            saveFavoritesToStorage();
+            renderProfile(selectedCharacter);
+            showToast("Cleared all favorites");
+        });
+
+        favoritesGrid.addEventListener("click", (e) => {
+            const selectBtn = e.target.closest("[data-fav-select]");
+            if (selectBtn) {
+                const found = favorites.find(f => f.id === selectBtn.dataset.favSelect);
+                if (found) {
+                    selectedCharacter = found;
+                    renderProfile(found);
+                }
+                return;
+            }
+            const removeBtn = e.target.closest("[data-fav-remove]");
+            if (removeBtn) {
+                const idx = favorites.findIndex(f => f.id === removeBtn.dataset.favRemove);
+                if (idx >= 0) {
+                    const removedName = favorites[idx].name;
+                    favorites.splice(idx, 1);
+                    saveFavoritesToStorage();
+                    renderProfile(selectedCharacter);
+                    showToast(`Removed ${removedName}`);
+                }
+            }
+        });
+
+        // =========================================================================
+        // 8. INITIAL BOOTSTRAP
+        // =========================================================================
+        renderQuickPicks();
+        updateFavoritesUI();
+        renderResultsList();
+        renderProfile(selectedCharacter);
+    </script>
+</body>
+</html>
